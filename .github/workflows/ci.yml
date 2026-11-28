@@ -68,4 +68,4 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter test test/diag_test.dart --tags shots --run-skipped --reporter expanded 2>&1 | grep -E "TANI|Some|All tests" || true
+      - run: DIAG_ONLY="$(cat test/diag_only.txt 2>/dev/null || true)" flutter test test/diag_test.dart --tags shots --run-skipped --reporter expanded 2>&1 | grep -E "TANI|Some|All tests" || true

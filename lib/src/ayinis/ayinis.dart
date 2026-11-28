@@ -58,7 +58,7 @@ class LanderSim extends ArcadeSim {
     vy = 0;
     tilt = 0;
     fuel = 1;
-    wind = level.has('wind') ? (rng.nextDouble() - 0.5) * 0.03 : 0;
+    wind = level.has('wind') ? (rng.nextDouble() - 0.5) * (0.014 + level.d * 0.0008) : 0;
     landedAt = -1;
   }
 
