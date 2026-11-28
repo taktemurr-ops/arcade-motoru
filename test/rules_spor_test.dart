@@ -234,6 +234,22 @@ void main() {
       expect(s.aiPts, 1);
     });
 
+    test('file tepesine düşen top orada takılı kalmaz', () {
+      final s = fresh()
+        ..bx = vb.kNetX
+        ..by = vb.kGround - vb.kNetH - vb.kBallR - 2
+        ..bvx = 0
+        ..bvy = 3;
+      s.me.x = 150;
+      s.ai.x = 850;
+      var left = false;
+      for (var i = 0; i < 240 && !left; i++) {
+        s.tick(const ArcadeInput(down: true, x: 150, y: 1300));
+        if ((s.bx - vb.kNetX).abs() > vb.kBallR + 20 || s.serveIn > 0) left = true;
+      }
+      expect(left, isTrue, reason: 'top file tepesinde kaldı: (${s.bx}, ${s.by})');
+    });
+
     test('bot 10 bölümde de oyunu bitirebiliyor (3 dokunuş kuralıyla)', () {
       final planner = LevelPlanner(gameId: rules.gameId, optionalMechanics: rules.optionalMechanics);
       for (final n in [1, 2, 3, 5, 10]) {

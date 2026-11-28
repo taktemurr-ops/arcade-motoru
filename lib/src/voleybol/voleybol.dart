@@ -121,6 +121,8 @@ class VolleySim extends ArcadeSim {
       if (by < kGround - kNetH) {
         bvy = -bvy.abs() * 0.7;
         by = kGround - kNetH - kBallR;
+        // File direğinin tepesinde dengede kalmasın: hep bir yana kayar.
+        if (bvx.abs() < 1.5) bvx = (bx > kNetX || (bx == kNetX && !serveMine) ? 1.5 : -1.5);
       } else {
         bx = bx < kNetX ? kNetX - kBallR - 8 : kNetX + kBallR + 8;
         bvx = -bvx * 0.6;
