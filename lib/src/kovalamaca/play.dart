@@ -7,10 +7,13 @@ import 'package:studio_core/app/play_kit.dart';
 import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'maze_engine.dart';
+import '../kit/kit.dart' show paintSky;
 
 void paintMaze(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final s = sim as MazeSim;
   final cs = s.cell, top = s.top;
+  // Kendine özgü zemin: klasik kara oyun salonu.
+  paintSky(c, const Color(0xFF05050F), const Color(0xFF0D0D24));
   final wall = Paint()
     ..color = p.piece(2)
     ..strokeWidth = 8

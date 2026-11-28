@@ -5,10 +5,14 @@ import 'package:studio_core/app/play_kit.dart';
 import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'brick_engine.dart';
+import '../kit/kit.dart' show paintSky, paintGrid;
 
 void paintBricks(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final s = sim as BrickSim;
-  c.drawRect(const Rect.fromLTWH(0, 112, kWorldW, 6), Paint()..color = Colors.white24);
+  // Kendine özgü zemin: koyu neon salon, ince ızgara.
+  paintSky(c, const Color(0xFF0B0A1F), const Color(0xFF1E1240));
+  paintGrid(c, const Rect.fromLTWH(0, 118, kWorldW, kWorldH - 118), 80, const Color(0x1433E1FF));
+  c.drawRect(const Rect.fromLTWH(0, 112, kWorldW, 6), Paint()..color = const Color(0x8833E1FF));
   for (var i = 0; i < s.bricks.length; i++) {
     final v = s.bricks[i];
     if (v == 0) continue;

@@ -5,6 +5,7 @@ import 'package:studio_core/app/play_kit.dart';
 import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'invaders_engine.dart';
+import '../kit/kit.dart' show paintSky;
 
 void _alien(Canvas c, Offset o, int type, Color col, double t) {
   final body = Rect.fromCenter(center: o, width: kEnemyW, height: kEnemyH * 0.7);
@@ -26,6 +27,9 @@ void _alien(Canvas c, Offset o, int type, Color col, double t) {
 
 void paintInvaders(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final s = sim as InvadersSim;
+  // Kendine özgü zemin: kara uzay, ufukta mor gezegen ışığı.
+  paintSky(c, const Color(0xFF02010A), const Color(0xFF1A0B2E));
+  c.drawOval(const Rect.fromLTWH(-200, 1450, 1400, 500), Paint()..color = const Color(0x332D1B69));
   // stars
   final star = Paint()..color = Colors.white24;
   for (var i = 0; i < 40; i++) {

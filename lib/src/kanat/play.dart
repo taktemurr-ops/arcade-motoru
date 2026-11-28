@@ -40,7 +40,16 @@ void paintFlappy(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   c.translate(kBirdX, s.y);
   c.rotate(tilt);
   final blink = s.shield > 0 && (s.ticks ~/ 5).isOdd;
-  c.drawOval(Rect.fromCenter(center: Offset.zero, width: kBirdR * 2.4, height: kBirdR * 2), Paint()..color = blink ? Colors.white38 : p.piece(0));
+  final body = Rect.fromCenter(center: Offset.zero, width: kBirdR * 2.4, height: kBirdR * 2);
+  c.drawOval(body.shift(const Offset(4, 6)), Paint()..color = Colors.black26);
+  c.drawOval(body, Paint()..color = blink ? Colors.white38 : p.piece(0));
+  // Koyu kontur: kuş her dünya renginde (aynı renk tonlu gökte de) seçilir.
+  c.drawOval(
+      body,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..color = const Color(0xDD1B1B2F));
   final flapUp = (s.ticks ~/ 5).isEven;
   c.drawOval(Rect.fromCenter(center: Offset(-10, flapUp ? -6 : 8), width: 34, height: 20), Paint()..color = Colors.white70);
   c.drawCircle(const Offset(16, -10), 9, Paint()..color = Colors.white);

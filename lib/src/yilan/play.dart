@@ -10,7 +10,9 @@ void paintSnake(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final s = sim as SnakeSim;
   final cs = s.cellSize, top = s.top;
   final board = Rect.fromLTWH(0, top, kWorldW, s.rows * cs);
-  c.drawRRect(RRect.fromRectAndRadius(board, const Radius.circular(18)), Paint()..color = Colors.black26);
+  // Kendine özgü tahta: koyu çimen keçesi (yılan ve yem her temada seçilir).
+  c.drawRRect(RRect.fromRectAndRadius(board.inflate(10), const Radius.circular(24)), Paint()..color = const Color(0xFF3E2C1C));
+  c.drawRRect(RRect.fromRectAndRadius(board, const Radius.circular(18)), Paint()..color = const Color(0xFF1F3B2A));
   // checker
   final light = Paint()..color = Colors.white.withValues(alpha: 0.04);
   for (var y = 0; y < s.rows; y++) {

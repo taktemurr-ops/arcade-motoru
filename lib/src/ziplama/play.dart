@@ -6,10 +6,14 @@ import 'package:studio_core/app/arcade_stage.dart';
 import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'bounce_engine.dart';
+import '../kit/kit.dart' show paintSky;
 
 void paintBounce(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final s = sim as BounceSim;
   double sx(double trackX) => trackX - s.dist;
+  // Kendine özgü gök: alacakaranlık moru; top ve engeller her dünyada seçilir.
+  paintSky(c, const Color(0xFF1B1440), const Color(0xFF6A4C93));
+  c.drawCircle(const Offset(760, 520), 120, Paint()..color = const Color(0x55FFE29A));
   // far hills
   final hill = Paint()..color = Colors.white10;
   for (var i = 0; i < 6; i++) {
@@ -76,8 +80,14 @@ void paintBounce(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   c.save();
   c.translate(o.dx, o.dy);
   c.rotate(s.dist / kBallR);
-  c.drawOval(Rect.fromCenter(center: Offset.zero, width: kBallR * 2 * (1 + sq * 0.25), height: kBallR * 2 * (1 - sq * 0.25)),
-      Paint()..color = blink ? Colors.white38 : p.piece(0));
+  final ball = Rect.fromCenter(center: Offset.zero, width: kBallR * 2 * (1 + sq * 0.25), height: kBallR * 2 * (1 - sq * 0.25));
+  c.drawOval(ball, Paint()..color = blink ? Colors.white38 : p.piece(0));
+  c.drawOval(
+      ball,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..color = Colors.white);
   c.drawLine(const Offset(-kBallR + 6, 0), const Offset(kBallR - 6, 0), Paint()
     ..color = Colors.white54
     ..strokeWidth = 6);
