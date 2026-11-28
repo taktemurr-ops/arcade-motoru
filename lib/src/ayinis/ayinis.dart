@@ -166,10 +166,13 @@ ArcadeInput landerBot(ArcadeSim sim) {
     wantVy = 0.3;
   }
   final ax = (wantVx - s.vx) * 0.6;
-  final tiltWant = alt < 110 ? clampD(ax * 2.5, -0.1, 0.1) : clampD(ax * 2.5, -0.5, 0.5);
-  // Motor: dikey hız hedefin üstündeyse ya da eğim gerekiyorsa
+  // Rüzgâr: motor çalışırken eğimle karşılanır (yan itki ≈ 0,12·sin(eğim)).
+  final windTilt = -s.wind / 0.07;
+  final tiltWant = alt < 110 ? clampD(ax * 2.5 + windTilt, -0.17, 0.17) : clampD(ax * 2.5 + windTilt, -0.5, 0.5);
+  // Motor: dikey hız hedefin üstündeyse ya da yan düzeltme gerekiyorsa
+  // (rüzgârlı bölümlerde alçakta da düzeltir).
   final needUp = s.vy > wantVy;
-  final needSide = (wantVx - s.vx).abs() > 0.3 && alt > 80;
+  final needSide = (wantVx - s.vx).abs() > 0.3 && (alt > 80 || s.wind != 0);
   if (needUp || needSide) {
     return holdAt(s.x + tiltWant * 400, s.y + 200);
   }
