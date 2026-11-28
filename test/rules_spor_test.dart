@@ -201,10 +201,11 @@ void main() {
 
     test('ralliyi kazanan servis atar', () {
       final s = fresh()
-        ..bx = 800
+        ..bx = 600
         ..by = vb.kGround - vb.kBallR - 1
         ..bvx = 0
         ..bvy = 5;
+      s.ai.x = 900;
       s.tick(const ArcadeInput(down: true, x: 250, y: 1300));
       expect(s.myPts, 1);
       expect(s.serveMine, isTrue);
