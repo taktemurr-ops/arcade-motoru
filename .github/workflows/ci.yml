@@ -38,6 +38,7 @@ jobs:
           flutter-version: "3.47.9"
           channel: stable
           cache: true
+      - run: sudo apt-get install -y imagemagick >/dev/null 2>&1 || true
       - run: flutter pub get
       - name: Görüntüler
         run: |
@@ -55,3 +56,16 @@ jobs:
             convert "$f" -resize '1120x1120>' -quality 60 "${f%.png}.jpg"
             echo "SHOT|${f%.png}|$(base64 -w0 "${f%.png}.jpg")"
           done
+  diag:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test test/diag_test.dart --tags shots --run-skipped --reporter expanded 2>&1 | grep -E "TANI|Some|All tests" || true
