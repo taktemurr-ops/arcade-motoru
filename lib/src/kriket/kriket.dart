@@ -26,7 +26,9 @@ class CrBall {
   final double swing;
   const CrBall(this.kind, this.t, this.ub, this.x0, this.xb, this.xf, this.hEnd, this.swing);
 
-  bool get onStumps => xf.abs() < 0.22;
+  // Kaleye isabet: yanal olarak kale genişliğinde ve kale yüksekliğinde.
+  // Bouncer (çizgide ~240) kalenin üstünden geçer, kaleyi yıkamaz.
+  bool get onStumps => xf.abs() < 0.22 && hEnd < 120;
 
   /// u ilerlemesindeki yanal konum ve yükseklik.
   (double, double) at(double u) {

@@ -13,6 +13,8 @@ import '../kit/kit.dart';
 /// Voleybol (2B): solda sen, sağda rakip. Parmağını sürükle = koş,
 /// dokun = zıpla. Top kendi sahana düşerse can gider; rakip sahaya
 /// düşürürsen sayı senin.
+/// Bir tarafın topa en çok dokunuşu (FIVB 9.1).
+const int kMaxTouches = 3;
 const double kGround = 1350, kNetX = 500, kNetH = 230, kBlobR = 72, kBallR = 36, kGrav = 0.36, kHitSpeed = 16.5;
 
 class Blob {
@@ -28,6 +30,9 @@ class VolleySim extends ArcadeSim {
   int myPts = 0, aiPts = 0, touches = 0, spikes = 0, serveIn = 50, lastEvent = 0;
   bool serveMine = true;
   double aiErr = 0;
+
+  /// Bu tarafın üst üste dokunuşu (en çok 3: voleybol kuralı) ve son dokunuş tiki.
+  int myRun = 0, aiRun = 0, myTouchAt = -100, aiTouchAt = -100;
   late final int goalN = level.target(5, 0) == 0 ? 0 : 5 + level.d ~/ 2;
 
   VolleySim(this.level) : super(level.meta);
@@ -40,6 +45,8 @@ class VolleySim extends ArcadeSim {
     me.x = 250;
     ai.x = 750;
     aiErr = 0;
+    myRun = 0;
+    aiRun = 0;
   }
 
   void _moveBlob(Blob b, double targetX, bool jump, double lo, double hi, double speed) {
@@ -119,7 +126,17 @@ class VolleySim extends ArcadeSim {
         bvx = -bvx * 0.6;
       }
     }
+    // Top fileyi geçince karşı tarafın dokunuş sayacı sıfırlanır.
+    if (bx < kNetX) aiRun = 0;
+    if (bx > kNetX) myRun = 0;
     if (_collide(me)) {
+      // Birkaç tik süren tek temas bir dokunuş sayılır.
+      if (ticks - myTouchAt > 10) myRun++;
+      myTouchAt = ticks;
+      if (myRun > kMaxTouches) {
+        _rally(false);
+        return;
+      }
       touches++;
       if (!me.onGround) spikes++;
       lastEvent = 1;
@@ -127,25 +144,37 @@ class VolleySim extends ArcadeSim {
       final errMax = 150 - level.d * 6.0;
       aiErr = (rng.nextDouble() * 2 - 1) * errMax + (me.onGround ? 0 : (rng.nextDouble() * 2 - 1) * 40);
     }
-    if (_collide(ai)) lastEvent = 1;
-    if (by >= kGround - kBallR) {
-      if (bx < kNetX) {
-        aiPts++;
-        serveMine = true;
-        lastEvent = 3;
-        serveIn = 70;
-        hit();
-      } else {
-        myPts++;
-        serveMine = false;
-        score += 100;
-        lastEvent = 2;
-        serveIn = 70;
-        if (goalN > 0 && myPts >= goalN) win();
+    if (_collide(ai)) {
+      lastEvent = 1;
+      if (ticks - aiTouchAt > 10) aiRun++;
+      aiTouchAt = ticks;
+      if (aiRun > kMaxTouches) {
+        _rally(true);
+        return;
       }
-      bvx = bvy = 0;
-      by = kGround - kBallR;
     }
+    if (by >= kGround - kBallR) _rally(bx >= kNetX);
+  }
+
+  /// Ralli bitti. Ralliyi kazanan servis atar (FIVB 6.1.3 / 12.2: sayı ve
+  /// servis hakkı ralliyi kazanana). Eskiden servis kaybedene veriliyordu.
+  void _rally(bool mine) {
+    if (!mine) {
+      aiPts++;
+      serveMine = false;
+      lastEvent = 3;
+      serveIn = 70;
+      hit();
+    } else {
+      myPts++;
+      serveMine = true;
+      score += 100;
+      lastEvent = 2;
+      serveIn = 70;
+      if (goalN > 0 && myPts >= goalN) win();
+    }
+    bvx = bvy = 0;
+    by = kGround - kBallR;
   }
 
   @override

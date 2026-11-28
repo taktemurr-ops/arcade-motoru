@@ -68,10 +68,21 @@ class PongSim extends ArcadeSim {
       bx = kWorldW - kBallR;
       bvx = -bvx.abs();
     }
+    // Orta bloklar: en az giren eksenden dışarı itilir ve o eksende yansır.
+    // (Eskiden yalnız dikey yansıyordu: yandan giren top bloğun içinde
+    // saniyelerce titreyerek ilerliyordu.)
     for (final ox in obstacles) {
-      if ((bx - ox).abs() < 70 + kBallR && (by - 800).abs() < 20 + kBallR) {
-        bvy = -bvy;
-        by += bvy;
+      final dx = bx - ox, dy = by - 800;
+      const hx = 70 + kBallR, hy = 20 + kBallR;
+      if (dx.abs() < hx && dy.abs() < hy) {
+        final sx = dx >= 0 ? 1.0 : -1.0, sy = dy >= 0 ? 1.0 : -1.0;
+        if (hy - dy.abs() <= hx - dx.abs()) {
+          by = 800 + sy * hy;
+          bvy = sy * bvy.abs();
+        } else {
+          bx = ox + sx * hx;
+          bvx = sx * bvx.abs();
+        }
       }
     }
     // Oyuncu raketi

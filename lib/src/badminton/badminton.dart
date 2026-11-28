@@ -40,7 +40,9 @@ class BadmintonSim extends ArcadeSim implements DuelSim {
 
   void _setupMatch() {
     myPts = cpuPts = myGames = cpuGames = 0;
-    ptsToWin = d <= 3 ? 7 : (d <= 7 ? 11 : 15);
+    // Kısa oyunlar alt zorluklarda; tam zorlukta resmî oyun: 21 sayı, iki sayı
+    // fark, 29-29'da 30. sayı kazanır (BWF Badminton Kuralları, Kural 7).
+    ptsToWin = d <= 3 ? 7 : (d <= 7 ? 11 : 21);
     gamesToWin = d >= 9 ? 2 : 1;
     server = 0;
     _newPoint();
@@ -240,7 +242,7 @@ class BadmintonSim extends ArcadeSim implements DuelSim {
       cpuPts++;
     }
     _say(mine ? 1 : 3);
-    final cap = ptsToWin + 4;
+    final cap = ptsToWin >= 21 ? 30 : ptsToWin + 4;
     bool gameWon(int a, int b) => a >= ptsToWin && (a - b >= 2 || a >= cap);
     if (gameWon(myPts, cpuPts) || gameWon(cpuPts, myPts)) {
       final me = myPts > cpuPts;

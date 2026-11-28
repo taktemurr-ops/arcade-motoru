@@ -104,7 +104,9 @@ class KabaddiSim extends ArcadeSim {
     // Akın sürüyor
     breath--;
     if (ry < kKbBaulk) crossedBaulk = true;
-    if (!bonusTaken && ry < kKbBonus && bonusOn && alive >= 4) {
+    // Bonus yalnız savunma (neredeyse) tamken geçerli: 7 kişilik sahada en az 6
+    // savunmacı (PKL / Uluslararası Kabaddi kuralı); küçük sahada en çok biri eksik.
+    if (!bonusTaken && ry < kKbBonus && bonusOn && alive >= math.max(4, nDefs - 1)) {
       bonusTaken = true;
       bonusAt = ticks;
       lastEvent = 5;
