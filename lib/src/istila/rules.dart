@@ -2,9 +2,10 @@ import 'package:studio_core/core/arcade.dart';
 import 'package:studio_core/core/level_plan.dart';
 import 'package:studio_core/core/missions.dart';
 import 'package:studio_core/core/stats.dart';
+import '../kit/kit.dart' show GentleBuild;
 import 'invaders_engine.dart';
 
-class InvadersRules extends ArcadeRules<InvadersLevel> {
+class InvadersRules extends ArcadeRules<InvadersLevel> with GentleBuild<InvadersLevel> {
   @override
   final String gameId;
   InvadersRules(this.gameId);

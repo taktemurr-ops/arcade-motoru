@@ -34,8 +34,31 @@ class ALevel {
   double lerp(double a, double b) => a + (b - a) * k;
 }
 
+/// Bölüm kurulumu: planlanan zorlukta en çok 12 tohum denenir; bot hiçbirini
+/// bitiremezse zorluk birer birer düşürülür. (Ortak kurulum 40 başarısız
+/// denemeden sonra doğrudan zorluk 1'e iniyordu: ileri bölümler birden en
+/// kolay hâle dönüyor, bölümün açılışı da 40 bot koşusu kadar uzuyordu.)
+mixin GentleBuild<L> on ArcadeRules<L> {
+  @override
+  GeneratedLevel<L> build(LevelSpec spec, {int maxAttempts = 40}) {
+    for (var d = spec.difficulty; d >= 1; d--) {
+      final top = d == spec.difficulty;
+      final tries = top ? 12 : 4;
+      for (var a = 0; a < tries; a++) {
+        final s = top
+            ? (a == 0 ? spec : spec.copyWith(seed: mixSeed([spec.seed, a, 4049])))
+            : spec.copyWith(difficulty: d, seed: mixSeed([spec.seed, d, a, 4051]));
+        final p = generate(s);
+        final v = validate(p, s);
+        if (v.ok) return GeneratedLevel(s, p, v, a);
+      }
+    }
+    return super.build(spec, maxAttempts: maxAttempts);
+  }
+}
+
 /// Tek dosyalık motorlar için kalıp kurallar.
-class KitRules extends ArcadeRules<ALevel> {
+class KitRules extends ArcadeRules<ALevel> with GentleBuild<ALevel> {
   @override
   final String gameId;
   @override
@@ -75,27 +98,6 @@ class KitRules extends ArcadeRules<ALevel> {
 
   @override
   int maxTicks(ALevel level) => ticks;
-
-  /// Bölüm kurulumu: planlanan zorlukta en çok 12 tohum denenir; bot hiçbirini
-  /// bitiremezse zorluk birer birer düşürülür. (Eskiden 40 başarısız denemeden
-  /// sonra doğrudan zorluk 1'e iniliyordu: ileri bölümler birden en kolay hâle
-  /// dönüyor, bölümün açılışı da 40 bot koşusu kadar uzuyordu.)
-  @override
-  GeneratedLevel<ALevel> build(LevelSpec spec, {int maxAttempts = 40}) {
-    for (var d = spec.difficulty; d >= 1; d--) {
-      final top = d == spec.difficulty;
-      final tries = top ? 12 : 4;
-      for (var a = 0; a < tries; a++) {
-        final s = top
-            ? (a == 0 ? spec : spec.copyWith(seed: mixSeed([spec.seed, a, 4049])))
-            : spec.copyWith(difficulty: d, seed: mixSeed([spec.seed, d, a, 4051]));
-        final p = generate(s);
-        final v = validate(p, s);
-        if (v.ok) return GeneratedLevel(s, p, v, a);
-      }
-    }
-    return super.build(spec, maxAttempts: maxAttempts);
-  }
 }
 
 /// Bot yardımcıları.
