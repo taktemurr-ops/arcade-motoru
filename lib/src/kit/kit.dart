@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 
 import 'package:studio_core/app/arcade_stage.dart';
 import 'package:studio_core/core/arcade.dart';
+import 'package:studio_core/core/game_rules.dart';
 import 'package:studio_core/core/level_plan.dart';
 import 'package:studio_core/core/missions.dart';
+import 'package:studio_core/core/rng.dart';
 import 'package:studio_core/core/stats.dart';
 
 /// Yeni arcade motorlarının ortak bölüm tanımı: tohum, zorluk, mod, mekanikler.
@@ -73,6 +75,27 @@ class KitRules extends ArcadeRules<ALevel> {
 
   @override
   int maxTicks(ALevel level) => ticks;
+
+  /// Bölüm kurulumu: planlanan zorlukta en çok 12 tohum denenir; bot hiçbirini
+  /// bitiremezse zorluk birer birer düşürülür. (Eskiden 40 başarısız denemeden
+  /// sonra doğrudan zorluk 1'e iniliyordu: ileri bölümler birden en kolay hâle
+  /// dönüyor, bölümün açılışı da 40 bot koşusu kadar uzuyordu.)
+  @override
+  GeneratedLevel<ALevel> build(LevelSpec spec, {int maxAttempts = 40}) {
+    for (var d = spec.difficulty; d >= 1; d--) {
+      final top = d == spec.difficulty;
+      final tries = top ? 12 : 4;
+      for (var a = 0; a < tries; a++) {
+        final s = top
+            ? (a == 0 ? spec : spec.copyWith(seed: mixSeed([spec.seed, a, 4049])))
+            : spec.copyWith(difficulty: d, seed: mixSeed([spec.seed, d, a, 4051]));
+        final p = generate(s);
+        final v = validate(p, s);
+        if (v.ok) return GeneratedLevel(s, p, v, a);
+      }
+    }
+    return super.build(spec, maxAttempts: maxAttempts);
+  }
 }
 
 /// Bot yardımcıları.
