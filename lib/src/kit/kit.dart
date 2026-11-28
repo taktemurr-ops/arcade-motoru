@@ -19,11 +19,16 @@ class ALevel {
   bool has(String m) => spec.has(m);
   bool get goal => meta.goal;
 
-  /// Kampanya hedefi: base + d*per; sonsuz/zen/zamanlı modlarda 0.
-  int target(int base, int per) => goal ? base + d * per : 0;
+  /// Blok içi ince ayar: kampanyada 10 bölümlük her blokta zorluk 0..0.45
+  /// adım yükselir (1., 2., 3., 5. bölümler aynı zorlukta kalmaz; her blokta
+  /// ilerleme hissi). En yüksek zorlukta (10) eklenmez.
+  double get f => spec.mode == GameModeId.campaign && d < 10 ? ((spec.levelId - 1) % 10) * 0.05 : 0.0;
+
+  /// Kampanya hedefi: base + (d+f)*per; sonsuz/zen/zamanlı modlarda 0.
+  int target(int base, int per) => goal ? base + ((d + f) * per).round() : 0;
 
   /// 0..1 arası zorluk oranı.
-  double get k => (d - 1) / 9.0;
+  double get k => (d - 1 + f) / 9.0;
   double lerp(double a, double b) => a + (b - a) * k;
 }
 

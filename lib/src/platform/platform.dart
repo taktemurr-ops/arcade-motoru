@@ -335,10 +335,35 @@ void paintSide(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final top = s.gun ? const Color(0xFF3D405B) : const Color(0xFF90E0EF);
   final bottom = s.gun ? const Color(0xFFE07A5F) : const Color(0xFFCAF0F8);
   paintSky(c, top, bottom);
-  // paralaks tepeler
-  for (var i = 0; i < 5; i++) {
-    final hx = ((i * 330) - s.x * 0.25) % 1650 - 300;
-    c.drawOval(Rect.fromLTWH(hx, 900, 600, 500), Paint()..color = (s.gun ? const Color(0xFF81B29A) : const Color(0xFF95D5B2)).withValues(alpha: 0.6));
+  if (s.gun) {
+    // Koş ve Ateş Et: alacakaranlıkta yıkık kent silueti, yanan pencereler.
+    c.drawCircle(const Offset(780, 360), 90, Paint()..color = const Color(0x66F2CC8F));
+    for (var i = 0; i < 9; i++) {
+      final bx = ((i * 210) - s.x * 0.2) % 1890 - 300;
+      final h = 260.0 + (i * 97) % 300;
+      final r = Rect.fromLTWH(bx, 1150 - h, 150, h + 450);
+      c.drawRect(r, Paint()..color = const Color(0xCC2B2D42));
+      for (var wy = r.top + 30; wy < 1120; wy += 70) {
+        for (var wx = r.left + 22; wx < r.right - 30; wx += 48) {
+          if (((wx + wy) ~/ 7 + i) % 3 == 0) {
+            c.drawRect(Rect.fromLTWH(wx, wy, 22, 30), Paint()..color = const Color(0xAAF4A261));
+          }
+        }
+      }
+    }
+  } else {
+    // Platform: güneşli gökte bulutlar ve yumuşak tepeler.
+    for (var i = 0; i < 4; i++) {
+      final cx = ((i * 420) - s.x * 0.1) % 1680 - 200;
+      final cy = 220.0 + (i * 73) % 180;
+      for (final o in const [Offset(0, 0), Offset(55, -25), Offset(110, 0)]) {
+        c.drawCircle(Offset(cx, cy) + o, 52, Paint()..color = const Color(0xDDFFFFFF));
+      }
+    }
+    for (var i = 0; i < 5; i++) {
+      final hx = ((i * 330) - s.x * 0.25) % 1650 - 300;
+      c.drawOval(Rect.fromLTWH(hx, 900, 600, 500), Paint()..color = const Color(0xFF95D5B2).withValues(alpha: 0.6));
+    }
   }
   c.save();
   c.translate(kScreenX - s.x, 0);
