@@ -34,7 +34,7 @@ class ALevel {
   double lerp(double a, double b) => a + (b - a) * k;
 }
 
-/// Bölüm kurulumu: planlanan zorlukta en çok 12 tohum denenir; bot hiçbirini
+/// Bölüm kurulumu: planlanan zorlukta en çok 20 tohum denenir; bot hiçbirini
 /// bitiremezse zorluk birer birer düşürülür. (Ortak kurulum 40 başarısız
 /// denemeden sonra doğrudan zorluk 1'e iniyordu: ileri bölümler birden en
 /// kolay hâle dönüyor, bölümün açılışı da 40 bot koşusu kadar uzuyordu.)
@@ -43,7 +43,7 @@ mixin GentleBuild<L> on ArcadeRules<L> {
   GeneratedLevel<L> build(LevelSpec spec, {int maxAttempts = 40}) {
     for (var d = spec.difficulty; d >= 1; d--) {
       final top = d == spec.difficulty;
-      final tries = top ? 12 : 4;
+      final tries = top ? 20 : 6;
       for (var a = 0; a < tries; a++) {
         final s = top
             ? (a == 0 ? spec : spec.copyWith(seed: mixSeed([spec.seed, a, 4049])))
