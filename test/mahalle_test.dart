@@ -6,7 +6,6 @@ import 'package:arcade_motoru/mahalle.dart';
 import 'package:studio_core/app/arcade_stage.dart';
 import 'package:studio_core/app/game_api.dart';
 import 'package:studio_core/core/arcade.dart';
-import 'package:studio_core/core/arcade_duel.dart';
 import 'package:studio_core/core/game_rules.dart';
 import 'package:studio_core/core/level_plan.dart';
 
