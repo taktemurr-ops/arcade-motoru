@@ -169,10 +169,10 @@ void paintCricket(Canvas c, ArcadeSim sim, ArcadePalette p, double tt) {
     paintText(c, txt, Offset(500, 620 - age * 1.5), sz * (0.8 + 0.2 * math.min(1.0, age / 8)), col);
   }
   // No-ball ve serbest vuruş uyarıları
-  final b = s.ball;
-  if (b != null && b.noBall && s.ticks - s.extraAt < 70) {
+  final live = s.ball;
+  if (live != null && live.noBall && s.ticks - s.extraAt < 70) {
     paintText(c, at(lang, 'cr_no_ball'), const Offset(500, 470), 64, const Color(0xFFFFB703));
-  } else if (b != null && s.freeHit) {
+  } else if (live != null && s.freeHit) {
     paintText(c, at(lang, 'cr_free_hit'), const Offset(500, 470), 56, const Color(0xFF8ECAE6));
   }
   if (s.bowled < 2 && !s.meta.zen) {
