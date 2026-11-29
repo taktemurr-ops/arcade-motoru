@@ -158,12 +158,22 @@ void paintCricket(Canvas c, ArcadeSim sim, ArcadePalette p, double tt) {
       -2 => (at(lang, 'bowled'), const Color(0xFFE63946)),
       -3 => (at(lang, 'caught'), const Color(0xFFE63946)),
       -5 => (at(lang, 'extra_over'), const Color(0xFFFFB703)),
+      -6 => (at(lang, 'cr_wide'), const Color(0xFFFFB703)),
+      -7 => (at(lang, 'cr_lbw'), const Color(0xFFE63946)),
+      -8 => (at(lang, 'cr_not_out'), const Color(0xFF8ECAE6)),
       6 => ('6!', const Color(0xFFFFD60A)),
       4 => ('4!', const Color(0xFFFFD60A)),
       _ => ('${s.result}', Colors.white),
     };
     final sz = s.result >= 4 ? 150.0 : 80.0;
     paintText(c, txt, Offset(500, 620 - age * 1.5), sz * (0.8 + 0.2 * math.min(1.0, age / 8)), col);
+  }
+  // No-ball ve serbest vuruş uyarıları
+  final b = s.ball;
+  if (b != null && b.noBall && s.ticks - s.extraAt < 70) {
+    paintText(c, at(lang, 'cr_no_ball'), const Offset(500, 470), 64, const Color(0xFFFFB703));
+  } else if (b != null && s.freeHit) {
+    paintText(c, at(lang, 'cr_free_hit'), const Offset(500, 470), 56, const Color(0xFF8ECAE6));
   }
   if (s.bowled < 2 && !s.meta.zen) {
     paintText(c, at(lang, 'cr_hint'), const Offset(500, 1555), 27, Colors.white70);

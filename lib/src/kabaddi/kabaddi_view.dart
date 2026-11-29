@@ -84,7 +84,13 @@ void paintKabaddi(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
     paintText(c, '+${s.lastGain}', Offset(500, 1000 - (s.ticks - s.gainAt) * 2.0), 110, const Color(0xFFFFD60A));
   }
   if (s.ticks - s.allOutAt < 80) paintText(c, at(lang, 'all_out'), const Offset(500, 760), 70, const Color(0xFFFFD60A));
-  if (caught) paintText(c, at(lang, 'kb_caught'), const Offset(500, 760), 70, const Color(0xFFFFFFFF));
+  if (caught) {
+    paintText(c, at(lang, s.why == 3 ? 'kb_baulk' : 'kb_caught'), const Offset(500, 760), s.why == 3 ? 44 : 70, const Color(0xFFFFFFFF));
+  }
+  if (s.ticks - s.reviveAt < 70 && s.reviveN > 0) {
+    paintText(c, '${at(lang, 'kb_revive')}${s.reviveN}', Offset(500, s.reviveOurs ? 1380 : 240), 40,
+        s.reviveOurs ? const Color(0xFF90E0EF) : const Color(0xFFFFB4A2));
+  }
   if (s.ticks - s.emptyAt < 50) paintText(c, at(lang, 'empty_raid'), const Offset(500, 900), 54, Colors.white70);
   if (s.raiding && s.bonusTaken) paintText(c, '${at(lang, 'bonus')} ✓', Offset(s.rx, s.ry - 70), 30, const Color(0xFFFFD60A));
 }

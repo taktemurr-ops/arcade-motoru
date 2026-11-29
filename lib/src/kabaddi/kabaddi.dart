@@ -12,6 +12,15 @@ import '../kit/kit.dart';
 /// anda sarar ya da biri uzun süre tutarsa yakalanırsın ve bir can gider.
 /// Bütün savunma oyundan çıkınca (tüm takım) +2 ve savunma yeniden dizilir.
 /// Lig, takım ve oyuncu adları yoktur.
+///
+/// Baulk çizgisi ve dirilme (Pro Kabaddi "Understanding the game of
+/// kabaddi"; en.wikipedia.org/wiki/Kabaddi): akın geçerli olsun diye akıncı
+/// rakip yarıda baulk çizgisini geçmelidir; hiçbir savunmacıya dokunmadan ve
+/// çizgiyi geçmeden dönen akıncı oyundan çıkar (savunmaya bir puan). Dokunuşla
+/// gelen her puan kendi takımından bir oyuncuyu (ilk çıkan ilk) geri getirir;
+/// bonus ve "tüm takım çıktı" puanları getirmez. Savunmanın her puanı da
+/// (yakalama, nefesi biten ya da baulk geçmeyen akıncı) çıkmış bir
+/// savunmacıyı geri getirir. Canlar sahadaki kendi oyuncularındır.
 const double kKbMid = 800, kKbBaulk = 640, kKbBonus = 470, kKbTop = 150;
 const double kKbL = 120, kKbR = 880, kKbHome = 1060;
 const double kKbTouch = 72, kKbTackle = 66, kKbHold = 48;
@@ -20,6 +29,9 @@ const double kKbSpeed = 9.5;
 class KbDef {
   double x, y, hx, hy;
   bool out = false, touched = false;
+
+  /// Çıkış sırası (dirilmede ilk çıkan ilk döner).
+  int outAt = 0;
   int hold = 0, alert = 0;
   KbDef(this.x, this.y) : hx = x, hy = y;
 }
@@ -32,6 +44,13 @@ class KabaddiSim extends ArcadeSim {
   int breath = 0, pause = 30, raids = 0, points = 0, touches = 0, bonuses = 0, allOuts = 0, okRaids = 0;
   int why = 0, allOutAt = -100, emptyAt = -100, bonusAt = -100;
   int lastEvent = 0, lastGain = 0, gainAt = -100, caughtAt = -100;
+  int revivedUs = 0, revivedThem = 0, reviveAt = -100, baulkOuts = 0;
+
+  /// Son dirilme: kaç oyuncu, bizim takım mı.
+  int reviveN = 0;
+  bool reviveOurs = true;
+  int _outSeq = 0;
+  late final int maxLives;
   late final int target = level.target(5, 1);
   late final int breathMax = level.lerp(560, 400).round();
   late final double dSpeed = level.lerp(3.8, 5.9) * (level.has('fast') ? 1.1 : 1);
@@ -39,7 +58,23 @@ class KabaddiSim extends ArcadeSim {
   late final int nDefs = math.min(7, 4 + level.d ~/ 3 + (level.has('wide') ? 1 : 0));
 
   KabaddiSim(this.level) : super(level.meta) {
+    maxLives = lives;
     _form(true);
+  }
+
+  /// Çıkmış savunmacılardan ilk çıkanı geri getir.
+  bool _reviveDefender() {
+    KbDef? first;
+    for (final d in defs) {
+      if (d.out && (first == null || d.outAt < first.outAt)) first = d;
+    }
+    if (first == null) return false;
+    first
+      ..out = false
+      ..x = first.hx
+      ..y = first.hy;
+    revivedThem++;
+    return true;
   }
 
   bool get bonusOn => level.has('bonus') || level.d >= 3;
@@ -203,15 +238,31 @@ class KabaddiSim extends ArcadeSim {
     for (final d in defs) {
       if (d.touched && !d.out) {
         d.out = true;
+        d.outAt = ++_outSeq;
         gain++;
       }
+    }
+    // Dokunuş puanları kendi takımımızdan oyuncu geri getirir (bonus getirmez).
+    final back = math.min(gain, maxLives - lives);
+    if (back > 0) {
+      lives += back;
+      revivedUs += back;
+      reviveAt = ticks;
+      reviveN = back;
+      reviveOurs = true;
     }
     if (bonusTaken && crossedBaulk) {
       gain++;
       bonuses++;
     }
     if (!crossedBaulk && gain == 0) {
-      lastEvent = 6; // boş akın
+      // Baulk çizgisini geçmeden, dokunmadan döndü: akıncı çıkar.
+      baulkOuts++;
+      why = 3;
+      _caught();
+      return;
+    } else if (gain == 0) {
+      lastEvent = 6; // boş akın (baulk geçildi, dokunuş yok)
       emptyAt = ticks;
     } else if (gain > 0) {
       okRaids++;
@@ -244,6 +295,12 @@ class KabaddiSim extends ArcadeSim {
     caughtAt = ticks;
     lastEvent = 3;
     hit();
+    // Savunmanın puanı: çıkmış bir savunmacı geri gelir.
+    if (_reviveDefender()) {
+      reviveAt = ticks;
+      reviveN = 1;
+      reviveOurs = false;
+    }
     for (final d in defs) {
       d.touched = false;
     }

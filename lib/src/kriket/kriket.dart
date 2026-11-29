@@ -13,7 +13,25 @@ import '../kit/kit.dart';
 /// vuruşu olur ya da ıska geçilir. Kaleye giden topu ıskalamak "kale yıkıldı"
 /// demektir ve bir can (wicket) gider. Hedef: verilen top sayısında hedef
 /// koşuya ulaşmak. Takımlar, ligler ve oyuncular tamamen uydurmadır.
+///
+/// Fazladan koşular ve LBW (MCC Kriket Kuralları 2017, Law 21/22/36; serbest
+/// vuruş ICC sınırlı over oyun koşulu):
+/// - Wide: top vurucunun erişemeyeceği kadar dışarıdan geçer ve sopa
+///   değmezse 1 koşu yazılır, top overa sayılmaz (yeniden atılır). Vurucu
+///   wide topa vurursa wide sayılmaz.
+/// - No-ball: atıcı ön ayakla çizgiyi aşar; 1 koşu yazılır, top sayılmaz,
+///   bu topta vurucu kale yıkılma, tutulma ya da LBW ile çıkmaz; sonraki top
+///   serbest vuruştur (aynı korumayla).
+/// - LBW (basit): kaleye giden topa vuruş denenmezse top bacağa çarpar;
+///   top bacak tarafında kale çizgisinin dışına sekmişse "çıkmadı", yoksa
+///   LBW ile çıkış. Vuruş deneyip ıskalayınca kale yıkılır (bowled).
 const int kCrGap = 70; // iki top arası (atıcı koşusu)
+
+/// Wide sınırı (yanal; kale ±0.22): bunun dışından geçen top erişilemez.
+const double kCrWide = 0.62;
+
+/// Kale çizgisinin bacak tarafı (sağ elli vurucu için ekranın solu).
+const double kCrLegStump = -0.22;
 const double kCrReady = 0.6; // sopanın hazır olduğu ilerleme
 
 /// Atış türü: 0 normal, 1 yorker (dibe), 2 bouncer (kısa, yüksek), 3 spin, 4 swing.
@@ -24,7 +42,18 @@ class CrBall {
   final double x0, xb, xf; // yanal konum: çıkış, sekme, çizgi
   final double hEnd; // çizgideki yükseklik
   final double swing;
-  const CrBall(this.kind, this.t, this.ub, this.x0, this.xb, this.xf, this.hEnd, this.swing);
+
+  /// Atıcı çizgiyi aştı (no-ball).
+  final bool noBall;
+  const CrBall(this.kind, this.t, this.ub, this.x0, this.xb, this.xf, this.hEnd, this.swing, {this.noBall = false});
+
+  /// Vurucunun erişemeyeceği top (sopa değmezse wide).
+  bool get wide => xf.abs() >= kCrWide;
+
+  /// Top bacak tarafında kale çizgisinin dışına sekti (LBW olamaz).
+  bool get pitchedOutsideLeg => xb < kCrLegStump;
+
+  CrBall withNoBall() => CrBall(kind, t, ub, x0, xb, xf, hEnd, swing, noBall: true);
 
   // Kaleye isabet: yanal olarak kale genişliğinde ve kale yüksekliğinde.
   // Bouncer (çizgide ~240) kalenin üstünden geçer, kaleyi yıkamaz.
@@ -50,6 +79,13 @@ class CricketSim extends ArcadeSim {
   late final int balls = level.goal ? 6 * (2 + level.d ~/ 4) : 0;
   late final int target = level.goal ? (balls * (1.4 + 0.16 * level.d)).round() : 0;
   int bowled = 0, runs = 0, fours = 0, sixes = 0, outs = 0, extra = 0, perfects = 0;
+  int wides = 0, noBalls = 0, lbws = 0;
+
+  /// Bu top serbest vuruş (önceki top no-ball'du).
+  bool freeHit = false;
+
+  /// Bu topta çıkış yok (no-ball ya da serbest vuruş).
+  bool get safeBall => (ball?.noBall ?? false) || freeHit;
   int wait = 50; // sonraki atışa kalan tik
   int bt = -1; // atıştan bu yana tik (-1: top yok)
   CrBall? ball;
@@ -58,7 +94,8 @@ class CricketSim extends ArcadeSim {
   int shotDir = 1; // 0 sol, 1 orta, 2 sağ
   bool shotAir = false;
   int shotQ = 0; // 0 ıska, 1 kenar, 2 iyi, 3 kusursuz
-  int shotAt = -100, result = -1; // result: koşu, -2 kale, -3 tutuldu, -4 boş geçti
+  int shotAt = -100, result = -1; // result: koşu, -2 kale, -3 tutuldu, -4 boş geçti, -6 wide, -7 LBW, -8 LBW değil
+  int extraAt = -100; // no-ball / wide yazısı
   int resultAt = -100, swingAt = -100, lastEvent = 0;
   final List<bool> deep = [false, false, false], ring = [false, false, false];
 
@@ -86,6 +123,19 @@ class CricketSim extends ArcadeSim {
   }
 
   CrBall _make() {
+    final b = _makeLine();
+    // Atıcı arada çizgiyi aşar (zorlukla biraz artar).
+    return rng.chance(0.035 + level.k * 0.03) ? b.withNoBall() : b;
+  }
+
+  CrBall _makeLine() {
+    // Ara sıra erişilemeyecek kadar dışarıdan atılan top (wide).
+    if (rng.chance(0.04 + level.k * 0.03)) {
+      final side = rng.chance(0.5) ? 1.0 : -1.0;
+      final xf = side * (kCrWide + 0.04 + rng.nextDouble() * 0.12);
+      final x0 = (rng.nextDouble() * 2 - 1) * 0.3;
+      return CrBall(0, level.lerp(64, 40).round(), 0.7, x0, (x0 + xf) / 2, xf, 85, 0);
+    }
     final kinds = <int>[0];
     if (level.has('yorker') || level.d >= 6) kinds.add(1);
     if (level.has('bouncer') || level.d >= 4) kinds.add(2);
@@ -102,7 +152,7 @@ class CricketSim extends ArcadeSim {
         return CrBall(2, (base * 1.05).round(), 0.45, x0, x0 * 0.5, xf, 240, 0);
       case 3:
         final xb = (rng.nextDouble() * 2 - 1) * 0.3;
-        xf = xb + (rng.chance(0.5) ? 1 : -1) * (0.25 + rng.nextDouble() * 0.3);
+        xf = (xb + (rng.chance(0.5) ? 1 : -1) * (0.25 + rng.nextDouble() * 0.3)).clamp(-0.58, 0.58);
         return CrBall(3, (base * 1.35).round(), 0.72, x0, xb, xf, 70, 0);
       case 4:
         return CrBall(4, base.round(), 0.75, x0, xf * 0.6, xf, 80, rng.chance(0.5) ? 1.2 : -1.2);
@@ -138,6 +188,10 @@ class CricketSim extends ArcadeSim {
       bt = 0;
       swung = false;
       shotQ = 0;
+      if (ball!.noBall) {
+        noBalls++;
+        extraAt = ticks;
+      }
       return;
     }
     final b = ball!;
@@ -153,11 +207,29 @@ class CricketSim extends ArcadeSim {
     }
     if (bt >= b.t + 4) {
       // Top vurucuyu geçti.
-      if (b.onStumps) {
-        result = -2;
-        outs++;
-        lastEvent = 3;
-        hit();
+      if (b.onStumps && swung) {
+        // Vuruş denendi, ıskalandı: kale yıkıldı (serbest topta çıkış yok).
+        result = safeBall ? -4 : -2;
+        if (!safeBall) {
+          outs++;
+          lastEvent = 3;
+          hit();
+        }
+      } else if (b.onStumps) {
+        // Vuruş yok: top bacağa çarptı.
+        if (b.pitchedOutsideLeg || safeBall) {
+          result = -8;
+          lastEvent = 5;
+        } else {
+          result = -7;
+          outs++;
+          lbws++;
+          lastEvent = 3;
+          hit();
+        }
+      } else if (b.wide) {
+        result = -6;
+        lastEvent = 5;
       } else {
         result = -4;
         lastEvent = 5;
@@ -193,6 +265,11 @@ class CricketSim extends ArcadeSim {
     result = r;
     resultAt = ticks;
     if (shotQ == 3) perfects++;
+    if (r == -3 && safeBall) {
+      // No-ball / serbest vuruşta tutulmak çıkış değil: koşu yok.
+      result = 0;
+      return;
+    }
     if (r == -3) {
       outs++;
       lastEvent = 3;
@@ -207,9 +284,22 @@ class CricketSim extends ArcadeSim {
   }
 
   void _endBall() {
+    final b = ball;
     ball = null;
     bt = -1;
     bowled++;
+    // Fazladan koşu: no-ball ve (sopa değmeyen) wide 1 koşu, top sayılmaz.
+    final wideBall = b != null && b.wide && shotQ == 0;
+    if (b != null && (b.noBall || wideBall)) {
+      runs++;
+      score += 10;
+      extra++;
+      if (wideBall && !b.noBall) {
+        wides++;
+        extraAt = ticks;
+      }
+    }
+    freeHit = b?.noBall ?? false;
     wait = kCrGap;
     if (bowled % 6 == 0) _field();
     if (level.goal && runs >= target) {
@@ -232,6 +322,9 @@ class CricketSim extends ArcadeSim {
   String get goalText => target == 0 ? '$runs' : '$runs/$target';
   @override
   Map<String, int> get stats => {'runs': runs, 'sixes': sixes, 'fours': fours, 'perfect_shots': perfects};
+
+  /// Fazladan koşular (wide + no-ball).
+  int get extras => wides + noBalls;
   @override
   int get stars => lifeStars(this, 3);
 }
@@ -242,6 +335,8 @@ ArcadeInput cricketBot(ArcadeSim sim) {
   final s = sim as CricketSim;
   final b = s.ball;
   if (b == null || s.swung) return ArcadeInput.idle;
+  // Erişilemeyen topu bırak (wide koşusu).
+  if (b.wide) return ArcadeInput.idle;
   if (s.bt + 1 == b.t) {
     final open = [for (var i = 0; i < 3; i++) if (!s.deep[i]) i];
     final d = open.isEmpty ? 1 : open.first;
