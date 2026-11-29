@@ -212,6 +212,8 @@ void main() {
       var revUs = 0, revThem = 0, done = 0, goals = 0;
       for (var n = 1; n <= 120; n++) {
         final s = kb.KabaddiSim(rules.build(planner.spec(n)).puzzle);
+        // Yarısında takımdan iki oyuncu çıkmış başlar: dokunuşlar onları geri getirmeli.
+        if (n.isEven && !s.meta.zen) s.lives = 1;
         runBot(s, rules.bot, 60 * 60 * 8);
         if (s.level.goal) {
           goals++;
@@ -222,7 +224,7 @@ void main() {
         expect(s.lives, lessThanOrEqualTo(s.maxLives));
       }
       expect(done, goals);
-      expect(revUs + revThem, greaterThan(0));
+      expect(revUs, greaterThan(0));
       // ignore: avoid_print
       print('kabaddi bot-bot: 120 bölüm, dirilme biz $revUs / onlar $revThem');
     });
