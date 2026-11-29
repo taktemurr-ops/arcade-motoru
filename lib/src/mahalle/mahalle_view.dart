@@ -119,6 +119,8 @@ void paintMahalle(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   c.drawRect(pitch, Paint()..color = _ground[th]);
   // Doku: yamalar, çatlaklar ya da parke taşları.
   final dark = Paint()..color = _groundDark[th];
+  c.save();
+  c.clipRect(pitch);
   if (th == 2) {
     for (var y = kMfT; y < kMfB; y += 40) {
       for (var x = kMfL + ((y ~/ 40) % 2) * 30; x < kMfR; x += 60) {
@@ -144,6 +146,7 @@ void paintMahalle(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
           crack);
     }
   }
+  c.restore();
   // Tebeşir çizgileri: orta çizgi ve orta yuvarlak (elle çizilmiş gibi).
   final chalk = Paint()
     ..color = Colors.white.withValues(alpha: 0.7)
