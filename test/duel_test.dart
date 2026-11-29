@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:arcade_motoru/badminton.dart' as badminton;
 import 'package:arcade_motoru/ucurtma.dart' as ucurtma;
+import 'package:arcade_motoru/mahalle.dart' as mahalle;
 import 'package:studio_core/core/arcade.dart';
 import 'package:studio_core/core/arcade_duel.dart';
 import 'package:studio_core/core/level_plan.dart';
@@ -10,6 +11,7 @@ void main() {
   for (final (name, rules) in [
     ('badminton', badminton.badmintonRules('oyun-badminton')),
     ('ucurtma', ucurtma.kiteRules('oyun-ucurtma-savasi')),
+    ('mahalle', mahalle.mahalleRules('oyun-mahalle-futbolu')),
   ]) {
     test('$name düello durumu', () {
       expect(rules.localPlayers, 2);

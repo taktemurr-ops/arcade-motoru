@@ -17,6 +17,7 @@ import 'package:studio_core/online/online_testing.dart';
 import 'package:studio_core/app/arcade_duel_stage.dart';
 import 'package:arcade_motoru/badminton.dart';
 import 'package:arcade_motoru/ucurtma.dart';
+import 'package:arcade_motoru/mahalle.dart';
 
 PlayContext _ctx(GeneratedLevel gl, OnlineMatchLink link, String lang, void Function(RoundResult) fin) => PlayContext(
       spec: gl.spec,
@@ -64,6 +65,13 @@ final _cases = <_Case>[
         paint: paintKite,
         bot: kiteBot,
         sound: kiteSound,
+      )),
+  _Case('Mahalle Futbolu', mahalleRules('oyun-mahalle-futbolu'), (c) => ArcadeDuelStage(
+        ctx: c,
+        create: () => mahalleRules('oyun-mahalle-futbolu').createSim(c.generated.puzzle),
+        paint: paintMahalle,
+        bot: mahalleBot,
+        sound: mahalleSound,
       )),
 ];
 

@@ -72,6 +72,7 @@ import 'package:arcade_motoru/kalabalik.dart' as kalabalik;
 import 'package:arcade_motoru/kabaddi.dart' as kabaddi;
 import 'package:arcade_motoru/badminton.dart' as badminton;
 import 'package:arcade_motoru/ucurtma.dart' as ucurtma;
+import 'package:arcade_motoru/mahalle.dart' as mahalle;
 import 'package:studio_core/app/arcade_stage.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'package:studio_core/core/level_plan.dart';
@@ -206,6 +207,7 @@ void main() {
     _G('oyun-badminton', () => badminton.badmintonRules('oyun-badminton'), badminton.paintBadminton),
     _G('oyun-kabaddi-baskini', () => kabaddi.kabaddiRules('oyun-kabaddi-baskini'), kabaddi.paintKabaddi),
     _G('oyun-ucurtma-savasi', () => ucurtma.kiteRules('oyun-ucurtma-savasi'), ucurtma.paintKite),
+    _G('oyun-mahalle-futbolu', () => mahalle.mahalleRules('oyun-mahalle-futbolu'), mahalle.paintMahalle),
     _G('oyun-tepe-tirmanisi', () => tepe.hillClimbRules('oyun-tepe-tirmanisi'), tepe.paintHillClimb),
   ];
   final only = Platform.environment['SHOTS_ONLY'] ?? '';
