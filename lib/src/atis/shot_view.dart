@@ -8,6 +8,7 @@ import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'shot_engine.dart';
 import '../texts.dart';
+import '../kit/hub_tone.dart';
 
 /// Procedural vector art for the aim & shoot sports (no sprites needed).
 Paint _p(int c) => Paint()..color = Color(c);
@@ -25,7 +26,7 @@ void _bg(Canvas c, int top, int bottom) {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(top), Color(bottom)],
+        colors: [hubToneInt(top), hubToneInt(bottom, bottom: true)],
       ).createShader(const Rect.fromLTWH(0, 0, kWorldW, kWorldH)),
   );
 }

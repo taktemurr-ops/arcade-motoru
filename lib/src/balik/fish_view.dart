@@ -8,6 +8,7 @@ import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'fish_engine.dart';
 import '../texts.dart';
+import '../kit/hub_tone.dart';
 
 void paintFish(Canvas c, ArcadeSim sim, ArcadePalette p, double t, String lang) {
   final s = sim as FishSim;
@@ -19,7 +20,7 @@ void paintFish(Canvas c, ArcadeSim sim, ArcadePalette p, double t, String lang) 
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: night ? [const Color(0xFF03045E), const Color(0xFF023E8A)] : [const Color(0xFF8ECAE6), const Color(0xFFCAF0F8)],
+          colors: [for (final (i, k) in (night ? const [Color(0xFF03045E), Color(0xFF023E8A)] : const [Color(0xFF8ECAE6), Color(0xFFCAF0F8)]).indexed) hubTone(k, bottom: i == 1)],
         ).createShader(sky));
   c.drawCircle(const Offset(820, 170), 60, Paint()..color = night ? const Color(0xFFF1FAEE) : const Color(0xFFFFD166));
   final water = const Rect.fromLTWH(0, kSurface, kWorldW, kWorldH - kSurface);

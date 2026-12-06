@@ -7,6 +7,7 @@ import 'package:studio_core/app/play_kit.dart';
 import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'soccer_engine.dart';
+import '../kit/hub_tone.dart';
 
 Paint _p(int c) => Paint()..color = Color(c);
 
@@ -27,7 +28,7 @@ void _player(Canvas c, double x, double y, int shirt, double t, bool moving, {in
 
 void paintSoccer(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final s = sim as SoccerSim;
-  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), _p(0xFF1B4332));
+  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), Paint()..color = hubToneInt(0xFF1B4332, bottom: true));
   const pitch = Rect.fromLTRB(kPitchL, kPitchT, kPitchR, kPitchB);
   for (var i = 0; i < 10; i++) {
     c.drawRect(Rect.fromLTWH(kPitchL, kPitchT + i * 140, kPitchR - kPitchL, 140), _p(i.isEven ? 0xFF2D6A4F : 0xFF40916C));

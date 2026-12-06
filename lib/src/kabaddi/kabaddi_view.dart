@@ -8,6 +8,7 @@ import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import '../texts.dart';
 import 'kabaddi.dart';
+import '../kit/hub_tone.dart';
 
 void _player(Canvas c, double x, double y, Color col, {bool ring = false, double face = 0}) {
   c.drawOval(Rect.fromCenter(center: Offset(x + 4, y + 10), width: 64, height: 30), Paint()..color = Colors.black26);
@@ -34,7 +35,7 @@ void _dashed(Canvas c, double y, Paint p) {
 void paintKabaddi(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final s = sim as KabaddiSim;
   final lang = arcadeLang;
-  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), Paint()..color = const Color(0xFF264653));
+  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), Paint()..color = hubTone(const Color(0xFF264653), bottom: true));
   // Rakip yarı (üst) ve kendi yarın (alt): minder
   c.drawRect(const Rect.fromLTRB(kKbL, kKbTop, kKbR, kKbMid), Paint()..color = const Color(0xFFE76F51));
   c.drawRect(const Rect.fromLTRB(kKbL, kKbMid, kKbR, 1450), Paint()..color = const Color(0xFF2A9D8F));

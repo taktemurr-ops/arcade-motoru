@@ -8,6 +8,7 @@ import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import '../texts.dart';
 import 'kalabalik.dart';
+import '../kit/hub_tone.dart';
 
 void _crowd(Canvas c, Offset o, int n, Color col, double t, {double spread = 1}) {
   final m = math.min(n, 90);
@@ -34,7 +35,7 @@ void paintCrowd(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final lang = arcadeLang;
   double sy(double d) => kKlRunnerY - (d - s.dist);
   // Çimen ve yol
-  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), Paint()..color = const Color(0xFF95D5B2));
+  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), Paint()..color = hubTone(const Color(0xFF95D5B2), bottom: true));
   c.drawRect(const Rect.fromLTRB(kKlL, 0, kKlR, kWorldH), Paint()..color = const Color(0xFF5C677D));
   final edge = Paint()..color = Colors.white;
   c.drawRect(const Rect.fromLTRB(kKlL - 10, 0, kKlL, kWorldH), edge);

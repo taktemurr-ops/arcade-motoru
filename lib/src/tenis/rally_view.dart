@@ -7,6 +7,7 @@ import 'package:studio_core/app/play_kit.dart';
 import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'rally_engine.dart';
+import '../kit/hub_tone.dart';
 
 /// Table tennis / tennis seen from above; the ball's height is shown by its
 /// shadow offset and size.
@@ -51,7 +52,7 @@ void paintRally(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(th[0]), Color(th[1])],
+        colors: [hubToneInt(th[0]), hubToneInt(th[1], bottom: true)],
       ).createShader(const Rect.fromLTWH(0, 0, kWorldW, kWorldH)),
   );
   final court = Rect.fromLTRB(g.l, g.t, g.r, g.b);

@@ -8,6 +8,7 @@ import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/core/arcade.dart';
 import '../texts.dart';
 import 'badminton.dart';
+import '../kit/hub_tone.dart';
 
 void _racketPlayer(Canvas c, double x, double y, Color col, double swing, bool top) {
   final dir = top ? 1.0 : -1.0;
@@ -48,7 +49,7 @@ void _shuttle(Canvas c, Offset o, double r, double ang) {
 void paintBadminton(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final s = sim as BadmintonSim;
   final lang = arcadeLang;
-  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), Paint()..color = const Color(0xFF3A5A40));
+  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), Paint()..color = hubTone(const Color(0xFF3A5A40), bottom: true));
   const court = Rect.fromLTRB(kBdL, kBdT, kBdR, kBdB);
   c.drawRect(court.inflate(30), Paint()..color = const Color(0xFF52796F));
   c.drawRect(court, Paint()..color = const Color(0xFF2D6A4F));

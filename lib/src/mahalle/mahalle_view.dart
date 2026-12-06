@@ -12,6 +12,7 @@ import 'package:studio_core/core/stats.dart';
 import '../kit/kit.dart';
 import '../texts.dart';
 import 'mahalle.dart';
+import '../kit/hub_tone.dart';
 
 /// Zemin: 0 asfalt sokak, 1 toprak arsa, 2 parke taşı.
 const _ground = [Color(0xFF4A4F57), Color(0xFF9C7A52), Color(0xFF6E6A66)];
@@ -96,7 +97,7 @@ void paintMahalle(Canvas c, ArcadeSim sim, ArcadePalette p, double t) {
   final lang = arcadeLang;
   final th = s.level.theme;
   // Kaldırımlar ve evlerin önü.
-  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), Paint()..color = const Color(0xFFB5A58E));
+  c.drawRect(const Rect.fromLTWH(0, 0, kWorldW, kWorldH), Paint()..color = hubTone(const Color(0xFFB5A58E), bottom: true));
   final tile = Paint()
     ..color = const Color(0xFF9D8E78)
     ..strokeWidth = 2;

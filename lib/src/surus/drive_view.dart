@@ -11,6 +11,7 @@ import 'hill_engine.dart';
 import 'park_engine.dart';
 import 'road_engine.dart';
 import '../texts.dart';
+import '../kit/hub_tone.dart';
 
 /// Colours of a driving game.
 class DriveTheme {
@@ -315,7 +316,7 @@ void paintHill(Canvas c, ArcadeSim sim, ArcadePalette p, double t, String lang, 
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [th.sky, Color.lerp(th.sky, Colors.white, 0.5)!],
+          colors: [hubTone(th.sky), hubTone(Color.lerp(th.sky, Colors.white, 0.5)!, bottom: true)],
         ).createShader(sky));
   // parallax hills
   final far = Path()..moveTo(0, kWorldH);
