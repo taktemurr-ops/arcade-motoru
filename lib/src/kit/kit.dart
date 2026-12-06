@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:studio_core/app/arcade_stage.dart';
+import 'package:studio_core/app/game_skin.dart';
 import 'package:studio_core/core/arcade.dart';
 import 'package:studio_core/core/game_rules.dart';
 import 'package:studio_core/core/level_plan.dart';
@@ -153,10 +154,15 @@ double segDist(double px, double py, double ax, double ay, double bx, double by)
 
 // ---------------------------------------------------------------- çizim
 
-/// Dünya arka planı: dikey gradyan + yumuşak ışık.
+/// Dünya arka planı: dikey gradyan + yumuşak ışık. Merkez teması tanımlıysa
+/// ([GameSkin.current]) gökyüzü merkezin zemin tonlarına hafifçe yaklaşır;
+/// sahnenin kendi renkleri baskın kalır (yalnız görünüm).
 void paintSky(Canvas c, Color top, Color bottom) {
   const r = Rect.fromLTWH(0, 0, kWorldW, kWorldH);
-  c.drawRect(r, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]).createShader(r));
+  final hub = GameSkin.current?.felt;
+  final t = hub == null || hub.length < 3 ? top : Color.lerp(top, hub.first, 0.3)!;
+  final b = hub == null || hub.length < 3 ? bottom : Color.lerp(bottom, hub.last, 0.3)!;
+  c.drawRect(r, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t, b]).createShader(r));
 }
 
 /// Parlak, gölgeli top.
