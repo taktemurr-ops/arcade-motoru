@@ -81,7 +81,9 @@ class SkateSim extends ArcadeSim {
       _row(nextZ + 600);
       nextZ += speed * (42 + rng.nextInt(20)) + 120;
     }
-    for (final t in things) {
+    // Kopya üzerinde dolaşılır: çarpınca can kaybında onLifeLost listeyi
+    // temizler (eskiden "Concurrent modification during iteration" hatası).
+    for (final t in List.of(things)) {
       if (t.taken || t.z > 30 || t.z + t.len < -30) continue;
       if ((laneX - t.lane).abs() > 0.45) continue;
       switch (t.kind) {
